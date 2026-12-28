@@ -1,0 +1,15 @@
+out: data/cadence.pkl
+size: 1000
+workers: 2
+contestants:
+  KotH, k = 3: KotH3
+  KotH, k = 2: KotH2
+  Gittins index: Gittins
+  Thompson sampling: ProbabilityMatching
+  z-test at 5%: Elimination
+environments:
+  1/rho = 1000: {gamma: 0.999000, horizon: 3000, sigma: 1.000000, effect: 0.0, effect_std: 0.500000, arms: 6}
+  1/rho = 300: {gamma: 0.996667, horizon: 900, sigma: 1.825742, effect: 0.0, effect_std: 1.666667, arms: 6}
+  1/rho = 100: {gamma: 0.990000, horizon: 300, sigma: 3.162278, effect: 0.0, effect_std: 5.000000, arms: 6}
+  1/rho = 30: {gamma: 0.966667, horizon: 90, sigma: 5.773503, effect: 0.0, effect_std: 16.666667, arms: 6}
+  1/rho = 10: {gamma: 0.900000, horizon: 30, sigma: 10.000000, effect: 0.0, effect_std: 50.000000, arms: 6}

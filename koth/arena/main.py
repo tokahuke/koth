@@ -409,16 +409,24 @@ def plot(runs: Path, out: Path | None) -> None:
 
         return mean, 1.96 * (variance / len(values)) ** 0.5
 
-    reps = len(next(iter(next(iter(worlds.values())).values())))
+    # The first world's runs by policy: every world has the same roster and reps.
+    opening = next(iter(worlds.values()))
+    reps = len(next(iter(opening.values())))
     first = next(iter(study.environments.values()))
+    clocks = {(p.gamma, p.horizon) for p in study.environments.values()}
     caption = (
         f"Regret: profit left on the table vs an oracle on the best arm of each "
-        f"epoch, discounted at gamma = {first.gamma} over {first.horizon} epochs."
+        f"epoch, discounted "
+        + (
+            f"at gamma = {first.gamma} over {first.horizon} epochs."
+            if len(clocks) == 1
+            else "at each world's own gamma over its own horizon (see the spec)."
+        )
     )
-    swept = all(_series(name)[1] is not None for name in next(iter(worlds.values())))
+    swept = all(_series(name)[1] is not None for name in opening)
 
     if len(worlds) == 1 and swept is False:
-        by_policy = next(iter(worlds.values()))
+        by_policy = opening
         ranked = sorted(
             by_policy, key=lambda name: mean_ci([r.regret for r in by_policy[name]])[0]
         )
@@ -474,7 +482,7 @@ def plot(runs: Path, out: Path | None) -> None:
         ticks: list[tuple[float, str]] = []
 
         if swept is True:
-            by_policy = next(iter(worlds.values()))
+            by_policy = opening
 
             for label, runs_ in by_policy.items():
                 name, value = _series(label)

@@ -18,6 +18,11 @@ seeds), with one thing changed.
   the same worlds with the strategies told the long-run noise instead.
 * [Bernoulli data](bernoulli/README.md): conversions at 5%, and fewer of
   them per epoch, until the Gaussian posterior stops describing them.
+* [Cadence](cadence/README.md): the same test decided 1000 times per
+  horizon, then 300, 100, 30 and 10.
+* [A window on the evidence](window/README.md): a static world and a filter
+  that forgets anyway, keeping a horizon's worth of evidence down to a
+  twentieth of it.
 
 Each study is a folder: the write-up (`README.md`), the one spec that produced
 the sweep (`spec.yaml`; its `environment` lists the worlds) and the figure
@@ -37,11 +42,20 @@ sampling (11% at half, 119% at double), so if you must err, err low.
 
 ### Decide as often as your data allows
 
-Strategies that commit gain on Thompson sampling as the number of decisions
-per horizon grows: at 100 epochs per `1/rho` Thompson was 8% behind Gittins in
-our arena, at 1000 it was 29%. Batching readings into coarse epochs gives
-nothing back, and `sigma` rescales with the epoch anyway. Daily if you decide
-daily, hourly if you can.
+KotH needs room to act ([cadence](cadence/README.md)): from 1000 decisions
+per `1/rho` down to 300 it stays 31% below Thompson sampling, at 100 it is
+25% below, at 30 the two are level and at 10 Thompson wins by 28%. The
+Gittins index, which plays one arm per epoch, is behind Thompson from 100
+down. Batching readings into coarse epochs gives nothing back, and `sigma`
+rescales with the epoch anyway. Daily if you decide daily, hourly if you can.
+
+### Keep the evidence, unless the world moves
+
+A filter that forgets in a world that does not move costs every strategy
+alike and changes no ordering ([window](window/README.md)). A window of
+`0.4/rho` or longer is nearly free; at `0.2/rho` KotH pays 11% and Thompson
+18%; at `0.1/rho` both pay half again. Forgetting earns its price only
+against drift, which is the next point.
 
 ### Leave the outliers in
 
